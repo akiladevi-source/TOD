@@ -1,0 +1,262 @@
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font-sans); }
+.phone-wrap { display: flex; justify-content: center; padding: 1.5rem 0 2rem; background: var(--color-background-tertiary); border-radius: var(--border-radius-xl); }
+.phone { width: 340px; background: var(--color-background-primary); border-radius: 36px; border: .5px solid var(--color-border-secondary); overflow: hidden; }
+.status-bar { background: #534AB7; padding: 10px 20px 6px; display: flex; justify-content: space-between; align-items: center; }
+.status-time { font-size: 13px; font-weight: 500; color: #fff; }
+.status-icons { display: flex; gap: 6px; align-items: center; }
+.status-icons i { font-size: 13px; color: #fff; }
+.app-header { background: #534AB7; padding: 10px 20px 18px; }
+.app-title { font-size: 18px; font-weight: 500; color: #fff; }
+.app-date { font-size: 12px; color: #CECBF6; margin-top: 2px; }
+.progress-row { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
+.prog-bar { flex: 1; height: 5px; background: rgba(255,255,255,0.25); border-radius: 999px; overflow: hidden; }
+.prog-fill { height: 100%; background: #fff; border-radius: 999px; transition: width .4s; }
+.prog-label { font-size: 12px; color: #CECBF6; white-space: nowrap; }
+.quote-card { margin: 14px 14px 0; background: #EEEDFE; border-radius: var(--border-radius-lg); padding: 14px 16px; border: .5px solid #AFA9EC; }
+.quote-icon { font-size: 18px; color: #534AB7; margin-bottom: 6px; }
+.quote-text { font-size: 13px; color: #3C3489; line-height: 1.5; font-style: italic; }
+.quote-author { font-size: 11px; color: #534AB7; margin-top: 6px; font-weight: 500; }
+.quote-nav { display: flex; justify-content: flex-end; gap: 6px; margin-top: 8px; }
+.quote-dot { width: 6px; height: 6px; border-radius: 50%; background: #AFA9EC; cursor: pointer; transition: background .2s; }
+.quote-dot.active { background: #534AB7; }
+.section-label { font-size: 10px; font-weight: 500; letter-spacing: .08em; color: var(--color-text-tertiary); text-transform: uppercase; margin: 14px 14px 6px; }
+.task-list { padding: 0 14px; }
+.task-row { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: var(--border-radius-md); border: .5px solid var(--color-border-tertiary); background: var(--color-background-primary); margin-bottom: 7px; cursor: pointer; transition: background .15s; user-select: none; }
+.task-row:hover { background: var(--color-background-secondary); }
+.task-row.done .tl { text-decoration: line-through; color: var(--color-text-tertiary); }
+.task-row.done .tt { color: var(--color-text-tertiary); }
+.task-row.done .chk { background: #E1F5EE; border-color: #1D9E75; }
+.task-row.done .chk i { display: block; color: #0F6E56; }
+.chk { width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid var(--color-border-secondary); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.chk i { display: none; font-size: 11px; }
+.hl .chk { border-color: #7F77DD; }
+.task-row.hl.done .chk { background: #EEEDFE; border-color: #7F77DD; }
+.task-row.hl.done .chk i { color: #534AB7; }
+.tl { flex: 1; font-size: 13px; color: var(--color-text-primary); }
+.tt { font-size: 11px; color: var(--color-text-secondary); white-space: nowrap; }
+.ti-row { font-size: 14px; color: var(--color-text-secondary); flex-shrink: 0; }
+.badge { font-size: 10px; padding: 1px 6px; border-radius: 999px; background: #534AB7; color: #fff; margin-left: 4px; font-weight: 500; }
+.teal-row { border-color: #5DCAA5; background: #E1F5EE; }
+.teal-row .tl { color: #085041; }
+.teal-row .tt { color: #0F6E56; }
+.teal-row .chk { border-color: #5DCAA5; }
+.teal-row.done .chk { background: #E1F5EE; border-color: #1D9E75; }
+.bottom-nav { display: flex; border-top: .5px solid var(--color-border-tertiary); margin-top: 14px; }
+.nav-btn { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 10px 0; cursor: pointer; color: var(--color-text-tertiary); font-size: 10px; border: none; background: none; transition: color .15s; }
+.nav-btn.active { color: #534AB7; }
+.nav-btn i { font-size: 18px; }
+</style>
+
+<h2 class="sr-only">Daily to-do mobile app with motivational quotes</h2>
+
+<div class="phone-wrap">
+  <div class="phone">
+    <div class="status-bar">
+      <span class="status-time" id="clock">6:30</span>
+      <div class="status-icons">
+        <i class="ti ti-wifi" aria-hidden="true"></i>
+        <i class="ti ti-battery-2" aria-hidden="true"></i>
+      </div>
+    </div>
+    <div class="app-header">
+      <div class="app-title">My day</div>
+      <div class="app-date" id="hdr-date"></div>
+      <div class="progress-row">
+        <div class="prog-bar"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+        <span class="prog-label" id="prog-label">0 / 15</span>
+      </div>
+    </div>
+
+    <div class="quote-card">
+      <div class="quote-icon"><i class="ti ti-quote" aria-hidden="true"></i></div>
+      <div class="quote-text" id="qt"></div>
+      <div class="quote-author" id="qa"></div>
+      <div class="quote-nav" id="qdots"></div>
+    </div>
+
+    <div class="section-label">Morning</div>
+    <div class="task-list">
+      <div class="task-row" onclick="toggle(this)">
+        <div class="chk"><i class="ti ti-check"></i></div>
+        <i class="ti ti-sun ti-row" aria-hidden="true"></i>
+        <span class="tl">Wake up</span>
+        <span class="tt">6:30 AM</span>
+      </div>
+      <div class="task-row" onclick="toggle(this)">
+        <div class="chk"><i class="ti ti-check"></i></div>
+        <i class="ti ti-droplet ti-row" aria-hidden="true"></i>
+        <span class="tl">Drink water & freshen up</span>
+        <span class="tt">6:35 AM</span>
+      </div>
+      <div class="task-row teal-row" onclick="toggle(this)">
+        <div class="chk"></div>
+        <i class="ti ti-tools-kitchen-2 ti-row" style="color:#0F6E56" aria-hidden="true"></i>
+        <span class="tl">Cook breakfast</span>
+        <span class="tt">7:00 – 8:00 AM</span>
+      </div>
+      <div class="task-row hl" onclick="toggle(this)">
+        <div class="chk"><i class="ti ti-check"></i></div>
+        <i class="ti ti-om ti-row" aria-hidden="true"></i>
+        <span class="tl">Muthirai practice <span class="badge">goal</span></span>
+        <span class="tt">8:20 AM</span>
+      </div>
+      <div class="task-row" onclick="toggle(this)">
+        <div class="chk"><i class="ti ti-check"></i></div>
+        <i class="ti ti-shower ti-row" aria-hidden="true"></i>
+        <span class="tl">Shower & get dressed</span>
+        <span class="tt">8:45 AM</span>
+      </div>
+      <div class="task-row" onclick="toggle(this)">
+        <div class="chk"><i class="ti ti-check"></i></div>
+        <i class="ti ti-coffee ti-row" aria-hidden="true"></i>
+        <span class="tl">Breakfast</span>
+        <span class="tt">9:00 AM</span>
+      </div>
+    </div>
+
+    <div class="section-label">Forenoon</div>
+    <div class="task-list">
+      <div class="task-row" onclick="toggle(this)">
+        <div class="chk"><i class="ti ti-check"></i></div>
+        <i class="ti ti-briefcase ti-row" aria-hidden="true"></i>
+        <span class="tl">Work / study / errands</span>
+        <span class="tt">10:00 AM</span>
+      </div>
+    </div>
+
+    <div class="section-label">Afternoon</div>
+    <div class="task-list">
+      <div class="task-row" onclick="toggle(this)">
+        <div class="chk"><i class="ti ti-check"></i></div>
+        <i class="ti ti-soup ti-row" aria-hidden="true"></i>
+        <span class="tl">Lunch</span>
+        <span class="tt">1:00 PM</span>
+      </div>
+      <div class="task-row" onclick="toggle(this)">
+        <div class="chk"><i class="ti ti-check"></i></div>
+        <i class="ti ti-clock ti-row" aria-hidden="true"></i>
+        <span class="tl">Short rest / nap</span>
+        <span class="tt">2:00 PM</span>
+      </div>
+      <div class="task-row" onclick="toggle(this)">
+        <div class="chk"><i class="ti ti-check"></i></div>
+        <i class="ti ti-briefcase ti-row" aria-hidden="true"></i>
+        <span class="tl">Work / study / errands</span>
+        <span class="tt">2:30 PM</span>
+      </div>
+    </div>
+
+    <div class="section-label">Evening</div>
+    <div class="task-list">
+      <div class="task-row hl" onclick="toggle(this)">
+        <div class="chk"><i class="ti ti-check"></i></div>
+        <i class="ti ti-book ti-row" aria-hidden="true"></i>
+        <span class="tl">Read a book <span class="badge">goal</span></span>
+        <span class="tt">5:00 PM</span>
+      </div>
+      <div class="task-row" onclick="toggle(this)">
+        <div class="chk"><i class="ti ti-check"></i></div>
+        <i class="ti ti-tea ti-row" aria-hidden="true"></i>
+        <span class="tl">Evening snack / tea</span>
+        <span class="tt">6:00 PM</span>
+      </div>
+      <div class="task-row" onclick="toggle(this)">
+        <div class="chk"><i class="ti ti-check"></i></div>
+        <i class="ti ti-friends ti-row" aria-hidden="true"></i>
+        <span class="tl">Family time / leisure</span>
+        <span class="tt">6:30 PM</span>
+      </div>
+      <div class="task-row hl" onclick="toggle(this)">
+        <div class="chk"><i class="ti ti-check"></i></div>
+        <i class="ti ti-walk ti-row" aria-hidden="true"></i>
+        <span class="tl">Evening walk <span class="badge">goal</span></span>
+        <span class="tt">7:00 PM</span>
+      </div>
+    </div>
+
+    <div class="section-label">Night</div>
+    <div class="task-list">
+      <div class="task-row" onclick="toggle(this)">
+        <div class="chk"><i class="ti ti-check"></i></div>
+        <i class="ti ti-bowl ti-row" aria-hidden="true"></i>
+        <span class="tl">Dinner</span>
+        <span class="tt">8:00 PM</span>
+      </div>
+      <div class="task-row" onclick="toggle(this)">
+        <div class="chk"><i class="ti ti-check"></i></div>
+        <i class="ti ti-moon ti-row" aria-hidden="true"></i>
+        <span class="tl">Wind down & sleep</span>
+        <span class="tt">10:00 PM</span>
+      </div>
+    </div>
+
+    <div class="bottom-nav">
+      <button class="nav-btn active" aria-label="Today">
+        <i class="ti ti-calendar-check" aria-hidden="true"></i>
+        Today
+      </button>
+      <button class="nav-btn" aria-label="Progress">
+        <i class="ti ti-chart-bar" aria-hidden="true"></i>
+        Progress
+      </button>
+      <button class="nav-btn" aria-label="Quotes">
+        <i class="ti ti-quote" aria-hidden="true"></i>
+        Quotes
+      </button>
+      <button class="nav-btn" aria-label="Settings">
+        <i class="ti ti-settings" aria-hidden="true"></i>
+        Settings
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+const quotes = [
+  { text: "The secret of getting ahead is getting started.", author: "— Mark Twain" },
+  { text: "Small steps every day lead to big results over time.", author: "— Unknown" },
+  { text: "Discipline is choosing between what you want now and what you want most.", author: "— Abraham Lincoln" },
+  { text: "Each morning we are born again. What we do today matters most.", author: "— Buddha" },
+  { text: "Your future is created by what you do today, not tomorrow.", author: "— Robert Kiyosaki" },
+  { text: "Take care of your body. It's the only place you have to live.", author: "— Jim Rohn" },
+  { text: "Success is the sum of small efforts repeated day in and day out.", author: "— Robert Collier" },
+];
+
+let qi = Math.floor(Math.random() * quotes.length);
+const qtEl = document.getElementById('qt');
+const qaEl = document.getElementById('qa');
+const dotsEl = document.getElementById('qdots');
+
+function renderQuote() {
+  qtEl.textContent = quotes[qi].text;
+  qaEl.textContent = quotes[qi].author;
+  dotsEl.innerHTML = '';
+  quotes.forEach((_, i) => {
+    const d = document.createElement('div');
+    d.className = 'quote-dot' + (i === qi ? ' active' : '');
+    d.onclick = () => { qi = i; renderQuote(); };
+    dotsEl.appendChild(d);
+  });
+}
+renderQuote();
+setInterval(() => { qi = (qi + 1) % quotes.length; renderQuote(); }, 6000);
+
+const total = 15;
+let done = 0;
+function toggle(row) {
+  const was = row.classList.contains('done');
+  row.classList.toggle('done');
+  done += was ? -1 : 1;
+  const pct = Math.round((done / total) * 100);
+  document.getElementById('prog-fill').style.width = pct + '%';
+  document.getElementById('prog-label').textContent = done + ' / ' + total;
+}
+
+const d = new Date();
+document.getElementById('hdr-date').textContent = d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+const now = new Date();
+document.getElementById('clock').textContent = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false });
+</script>
